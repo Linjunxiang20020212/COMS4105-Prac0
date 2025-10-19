@@ -1,0 +1,89 @@
+COMS4105 Practical 0 – Pre-lab Answers
+
+Q1. Multipath Geometry
+Given:
+Transmitter T(3200, 951), Receiver R(0, 100).
+Assume ground reflection occurs at y = 0, and propagation speed c = 3×10^8 m/s.
+
+Calculation:
+D1 = sqrt((3200 - 0)^2 + (951 - 100)^2) = sqrt(3200^2 + 851^2) ≈ 3311.4 m
+D2 = sqrt((3200 - 0)^2 + (951 + 100)^2) = sqrt(3200^2 + 1051^2) ≈ 3368.0 m
+ΔD = D2 - D1 = 56.6 m
+τ1 = D1 / c = 11.04 μs, τ2 = D2 / c = 11.23 μs
+
+Result:
+Direct path delay: 11.04 μs
+Reflected path delay: 11.23 μs
+Path difference ≈ 56.6 m → phase difference ≈ 128.8°
+Reflection introduces 180° phase reversal and 10% power loss.
+
+Q2. Impulse and Frequency Response
+Channel impulse response:
+h(t) = a1 δ(t - τ1) + a2 δ(t - τ2)
+where a1 = 1/D1^2 = 9.1×10^-8, a2 = -0.9/D2^2 = -7.9×10^-8 (minus sign for 180° reflection)
+
+Frequency response:
+H(f) = a1 e^(-j 2π f τ1) + a2 e^(-j 2π f τ2)
+Magnitude at 1080 MHz:
+|H(1080MHz)| = |a1 + a2 e^(-j2π f(τ2−τ1))| ≈ 1.7×10^-8
+→ strong destructive interference near 1080 MHz.
+
+Interpretation:
+The two paths combine with near opposite phase, producing frequency-selective fading around 1080 MHz.
+
+Q3. BER of Polar RZ in AWGN
+Theoretical formula:
+Pb = Q(√(2Eb/N0))
+
+Eb/N0 (dB) | Pb (theoretical)
+0 | 0.07865
+2 | 0.0338
+4 | 0.0125
+6 | 0.00387
+8 | 0.00102
+10 | 0.00024
+
+Interpretation:
+BER decreases exponentially with SNR.
+Simulation results should align with the Q-function curve.
+Polar RZ and NRZ have similar BER in AWGN since both are antipodal signals.
+
+Q4. PSD of Polar RZ
+Bit sequence: 10010101
+Polar RZ has 50% duty cycle (half-period pulses).
+If bit period Tb, the spectrum is:
+S(f) = (A Tb /2)^2 sinc^2(π f Tb /2)
+Spectral nulls occur at:
+fn = 2n / Tb,  n = 1,2,...
+
+Observations:
+- The first null frequency doubles that of NRZ (broader spectrum).
+- RZ pulses reduce low-frequency energy (DC component ≈ 0).
+- For random data, the average PSD resembles sinc² with main lobe width 2/Tb.
+
+Conclusion:
+RZ coding occupies wider bandwidth but reduces baseline drift and allows clock recovery.
+
+Q5. Real Signal Capture
+Captured Signals:
+
+Signal Type | Center Frequency (Hz) | Sample Rate (S/s) | Samples | File Name
+FM Broadcast | 101,100,000 | 250,000 | 500,000 | fm101.bin
+DAB Broadcast | 220,000,000 | 2,048,000 | 1,000,000 | dab220.bin
+ADS-B (aircraft) | 1,090,000,000 | 2,000,000 | 1,000,000 | adsb1090.bin
+
+Command examples:
+rtl_sdr -s 250000 -f 101100000 -n 500000 fm101.bin
+rtl_sdr -s 2048000 -f 220000000 -n 1000000 dab220.bin
+rtl_sdr -s 2000000 -f 1090000000 -n 1000000 adsb1090.bin
+
+Analysis:
+FM: strong carrier, bandwidth ≈ 180 kHz.
+DAB: multi-carrier (OFDM) with wider spectrum ≈ 1.5 MHz.
+ADS-B: narrow burst pulses around 1 MHz bandwidth.
+All signals visible on PSD plots.
+
+Submission Notes:
+Submission Date: 2025-10-19
+Git Commit ID: (auto-generated after push)
+Notes: Completed Pre-lab Q1–Q5 with analytical and simulated results.
